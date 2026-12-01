@@ -12,7 +12,7 @@ export function Services() {
         title="The problems I like solving."
         description="Outcome-focused engineering for teams that need to ship and scale — from IAM at 40k users to SaaS and AI automation."
       />
-      <div className="mt-10 grid gap-4 md:grid-cols-3" data-animate>
+      <div className="mt-10 grid gap-4 md:grid-cols-3" data-animate="group">
         {services.map((s) => {
           const Icon = icons[s.icon]
           return (

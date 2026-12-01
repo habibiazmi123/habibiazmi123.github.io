@@ -63,15 +63,17 @@ export function Experience() {
     >
       <SectionHeader
         eyebrow="Experience"
-        title="The places I have built."
-        description="From freelance Laravel systems to enterprise IAM serving 40,000+ users — a timeline of the places I've built."
+        title="Work experience"
+        description="I started out building Laravel apps as a freelancer. At Telkom Indonesia, my work includes identity and access management."
       />
 
       <div className="relative mt-10 pl-8 sm:pl-10">
         <div
           aria-hidden="true"
-          className="absolute top-0 bottom-0 left-0 w-0.5 bg-foreground"
-        />
+          className="absolute inset-y-0 left-0 w-0.5 bg-foreground/20"
+        >
+          <div data-timeline-track className="h-full origin-top bg-cobalt" />
+        </div>
 
         <div className="flex flex-col gap-y-8">
           {experiences.map((exp) => {

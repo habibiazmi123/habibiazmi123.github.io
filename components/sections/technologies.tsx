@@ -9,13 +9,6 @@ function Badge({ item }: { item: string }) {
 }
 
 export function Technologies() {
-  const mid = Math.ceil(allTech.length / 2)
-  const row1 = allTech.slice(0, mid)
-  const row2 = allTech.slice(mid)
-  // duplicate for seamless loop
-  const r1 = [...row1, ...row1]
-  const r2 = [...row2, ...row2]
-
   return (
     <section
       id="technologies"
@@ -27,22 +20,9 @@ export function Technologies() {
         </h2>
       </div>
 
-      <div className="marquee-mask mt-6 flex flex-col gap-4 overflow-hidden">
-        <div className="marquee-row">
-          <ul className="animate-marquee-left flex w-max gap-4 pr-4">
-            {r1.map((item, i) => (
-              <Badge key={`${item}-${i}`} item={item} />
-            ))}
-          </ul>
-        </div>
-        <div className="marquee-row">
-          <ul className="animate-marquee-right flex w-max gap-4 pr-4">
-            {r2.map((item, i) => (
-              <Badge key={`${item}-${i}`} item={item} />
-            ))}
-          </ul>
-        </div>
-      </div>
+      <ul className="mt-6 flex flex-wrap justify-center gap-4" data-animate>
+        {allTech.map((item) => <Badge key={item} item={item} />)}
+      </ul>
     </section>
   )
 }

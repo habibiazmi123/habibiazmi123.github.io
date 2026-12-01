@@ -238,7 +238,41 @@ export type Project = {
   outcome?: string
 }
 
+export const featuredProject = {
+  name: "TGSSO",
+  description:
+    "Enterprise Single Sign-On platform in Golang implementing OAuth 2.0 and LDAP for secure, centralized authentication across internal and partner applications.",
+  tags: ["Golang", "OAuth 2.0", "LDAP", "SSO"],
+  period: "2022 — Present",
+  accent: "#1e3a8a",
+  image: "/tgsso.webp",
+  href: "https://sso.telkom.co.id",
+  outcome: "30k employees + 10k partners · central auth",
+  details: [
+    "Architected enterprise SSO with OAuth 2.0 and LDAP securing access for 40,000+ users",
+    "Owned identity services for 30K employees and 10K partner accounts",
+    "Shipped RESTful APIs and documentation that accelerated integration across applications",
+  ],
+} satisfies Project
+
+export const leapsyProject = {
+  name: "Leapsy",
+  description:
+    "Digital language-learning platform with personalized learning, progress tracking, and content management for learners and educators.",
+  tags: ["Vue.js", "Node.js", "MangoPay", "AI TTS"],
+  period: "2024",
+  accent: "#0e7490",
+  href: "https://leapsy.com",
+  image: "/leapsy.webp",
+  details: [
+    "Built learning platform with personalized content and progress tracking",
+    "Integrated MangoPay payments and AI text-to-speech capabilities",
+    "Developed content management system for educators",
+  ],
+} satisfies Project
+
 export const projects: Project[] = [
+  featuredProject,
   {
     name: "TGKypas",
     description:
@@ -253,22 +287,6 @@ export const projects: Project[] = [
       "Co-built IAM platform automating access governance and approval workflows",
       "Designed audit trail system for compliance reviews across the Telkom Group",
       "Integrated with existing enterprise identity providers",
-    ],
-  },
-  {
-    name: "TGSSO",
-    description:
-      "Enterprise Single Sign-On platform in Golang implementing OAuth 2.0 and LDAP for secure, centralized authentication across internal and partner applications.",
-    tags: ["Golang", "OAuth 2.0", "LDAP", "SSO"],
-    period: "2022 — Present",
-    accent: "#1e3a8a",
-    image: "/tgsso.webp",
-    href: "https://sso.telkom.co.id",
-    outcome: "30k employees + 10k partners · central auth",
-    details: [
-      "Architected enterprise SSO with OAuth 2.0 and LDAP securing access for 40,000+ users",
-      "Owned identity services for 30K employees and 10K partner accounts",
-      "Shipped RESTful APIs and documentation that accelerated integration across applications",
     ],
   },
   {
@@ -332,21 +350,7 @@ export const projects: Project[] = [
       "Delivered reporting dashboards for assessment analytics",
     ],
   },
-  {
-    name: "Leapsy",
-    description:
-      "Digital language-learning platform with personalized learning, progress tracking, and content management for learners and educators.",
-    tags: ["Vue.js", "Node.js", "MangoPay", "AI TTS"],
-    period: "2024",
-    accent: "#0e7490",
-    href: "https://leapsy.com",
-    image: "/leapsy.webp",
-    details: [
-      "Built learning platform with personalized content and progress tracking",
-      "Integrated MangoPay payments and AI text-to-speech capabilities",
-      "Developed content management system for educators",
-    ],
-  },
+  leapsyProject,
   {
     name: "BAZNAS Crowdfunding",
     description:

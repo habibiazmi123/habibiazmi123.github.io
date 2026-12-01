@@ -17,6 +17,7 @@ export function SiteNav() {
   )
   const { resolvedTheme, setTheme } = useTheme()
   const documentRef = React.useRef<Document | null>(null)
+  const menuRef = React.useRef<HTMLDetailsElement>(null)
 
   React.useEffect(() => {
     documentRef.current = document
@@ -36,8 +37,8 @@ export function SiteNav() {
       )}
     >
       <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-        <a href="#top" className="font-mono text-sm font-bold tracking-tight">
-          <Image src="/logo.webp" alt={profile.name} width={36} height={36} />
+        <a href="#top" className="grid size-11 place-items-center rounded-lg focus-visible:ring-3 focus-visible:ring-cobalt">
+          <Image src="/logo.webp" alt={profile.name} width={36} height={37} />
         </a>
 
         <Scrollspy
@@ -58,8 +59,17 @@ export function SiteNav() {
           ))}
         </Scrollspy>
 
-        <details className="relative md:hidden">
-          <summary className="cursor-pointer list-none rounded-lg border-2 border-foreground bg-card px-3 py-1.5 text-sm font-bold shadow-[3px_3px_0_var(--ink)] focus-visible:ring-3 focus-visible:ring-cobalt/50">
+        <details
+          ref={menuRef}
+          className="relative md:hidden"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !event.currentTarget.open) return
+            event.preventDefault()
+            event.currentTarget.open = false
+            event.currentTarget.querySelector("summary")?.focus()
+          }}
+        >
+          <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-lg border-2 border-foreground bg-card px-3 text-sm font-bold shadow-[3px_3px_0_var(--ink)] hover:underline focus-visible:ring-3 focus-visible:ring-cobalt active:shadow-none">
             Menu
           </summary>
           <div className="absolute top-11 right-0 z-10 min-w-44 rounded-lg border-2 border-foreground bg-card p-2 shadow-[4px_4px_0_var(--ink)]">
@@ -67,7 +77,10 @@ export function SiteNav() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="block border-b border-foreground/20 px-3 py-2 text-sm font-medium last:border-0 hover:bg-chartreuse focus-visible:bg-chartreuse"
+                onClick={() => {
+                  if (menuRef.current) menuRef.current.open = false
+                }}
+                className="flex min-h-11 items-center border-b border-foreground/20 px-3 text-sm font-medium last:border-0 hover:underline focus-visible:ring-2 focus-visible:ring-cobalt active:underline"
               >
                 {item.label}
               </a>
@@ -87,7 +100,7 @@ export function SiteNav() {
               onClick={() =>
                 setTheme(resolvedTheme === "dark" ? "light" : "dark")
               }
-              className="grid size-9 place-items-center rounded-lg border-2 border-foreground bg-chartreuse text-foreground shadow-[4px_4px_0_var(--ink)] transition-transform hover:translate-x-1 hover:translate-y-1 hover:shadow-none focus-visible:ring-3 focus-visible:ring-cobalt/50"
+              className="grid size-11 place-items-center rounded-lg border-2 border-foreground bg-chartreuse text-accent-foreground shadow-[4px_4px_0_var(--ink)] transition-transform hover:translate-x-1 hover:translate-y-1 hover:shadow-none focus-visible:ring-3 focus-visible:ring-cobalt active:shadow-none"
             >
               {resolvedTheme === "dark" ? (
                 <Sun className="size-4" aria-hidden="true" />
@@ -103,7 +116,7 @@ export function SiteNav() {
           ) : (
             <span
               aria-hidden="true"
-              className="size-9 border-2 border-transparent"
+              className="size-11 border-2 border-transparent"
             />
           )}
 

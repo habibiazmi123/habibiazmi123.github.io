@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { ExternalLink, ArrowUpRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { SectionHeader } from "@/components/section-header"
-import { projects } from "@/lib/portfolio"
+import { leapsyProject, projects } from "@/lib/portfolio"
 import { cn } from "@/lib/utils"
 import { ProjectModal } from "@/components/project-modal"
 
@@ -38,39 +38,6 @@ export function BrowserFrame({
   )
 }
 
-function ProjectImage({
-  project,
-  className,
-  objectPosition = "center",
-}: {
-  project: (typeof projects)[number]
-  className?: string
-  objectPosition?: "center" | "top"
-}) {
-  return (
-    <BrowserFrame className={className}>
-      {project.image ? (
-        <Image
-          src={project.image}
-          alt={`${project.name} preview`}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className={cn(
-            "object-cover transition-transform duration-700 group-hover:scale-105",
-            objectPosition === "top" ? "object-top" : "object-center"
-          )}
-        />
-      ) : (
-        <div className="grid h-full place-items-center bg-muted text-muted-foreground">
-          <span className="font-mono text-4xl font-bold tracking-tighter select-none">
-            {project.name.slice(0, 2).toUpperCase()}
-          </span>
-        </div>
-      )}
-    </BrowserFrame>
-  )
-}
-
 function ProjectCard({
   project,
   featured = false,
@@ -78,133 +45,78 @@ function ProjectCard({
 }: {
   project: (typeof projects)[number]
   featured?: boolean
-  onClick?: () => void
+  onClick: () => void
 }) {
-  if (featured) {
-    return (
-      <article
-        className="group relative overflow-hidden rounded-xl border-2 border-l-8 border-foreground border-l-cobalt bg-card text-foreground shadow-[4px_4px_0_var(--ink)] transition-transform duration-300 hover:-translate-y-1"
-        data-animate
-      >
-        <div className="lg:grid lg:grid-cols-2">
-          <ProjectImage
-            project={project}
-            className="aspect-video lg:aspect-auto lg:min-h-[22rem]"
-            objectPosition="center"
-          />
-          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-            <p className="font-mono text-xs font-bold tracking-[0.2em] text-cobalt uppercase">
-              Featured Project
-            </p>
-            {project.outcome ? (
-                <p className="mt-2 inline-flex w-fit rounded-lg border border-foreground/20 bg-muted px-2.5 py-1 font-mono text-[0.65rem] font-bold tracking-widest text-cobalt uppercase">
-                {project.outcome}
-              </p>
-            ) : null}
-            <h3 className="mt-3 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
-              {project.name}
-            </h3>
-            {project.period ? (
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {project.period}
-              </p>
-            ) : null}
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {project.description}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {project.tags.map((t) => (
-                <ProjectTag key={t} label={t} accent={project.accent} />
-              ))}
-            </div>
-            {project.href ? (
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex w-fit items-center gap-2 rounded-lg border-2 border-foreground bg-cobalt px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-[3px_3px_0_var(--ink)] transition-transform hover:translate-x-1 hover:translate-y-1 hover:shadow-none focus-visible:ring-3 focus-visible:ring-cobalt/50"
-                >
-                  View project <ArrowUpRight className="size-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => onClick?.()}
-                  className="inline-flex w-fit items-center gap-2 rounded-lg border-2 border-foreground bg-transparent px-5 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-foreground hover:text-card focus-visible:ring-3 focus-visible:ring-cobalt/50"
-                >
-                  View case study
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onClick?.()}
-                className="mt-8 inline-flex w-fit items-center gap-2 rounded-lg border-2 border-foreground bg-cobalt px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-[3px_3px_0_var(--ink)] transition-transform hover:translate-x-1 hover:translate-y-1 hover:shadow-none focus-visible:ring-3 focus-visible:ring-cobalt/50"
-              >
-                View case study
-              </button>
-            )}
-          </div>
-        </div>
-      </article>
-    )
-  }
+  const id = featured ? "featured-project" : project === leapsyProject ? "leapsy-project" : undefined
 
   return (
     <article
-      className="group relative flex flex-col overflow-hidden rounded-xl border-2 border-l-4 border-foreground border-l-cobalt bg-card shadow-[2px_2px_0_var(--ink)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[4px_4px_0_var(--ink)]"
-      data-animate
+      id={id}
+      aria-labelledby={id ? `${id}-title` : undefined}
+      tabIndex={id ? -1 : undefined}
+      data-animate={featured ? undefined : ""}
+      className={cn(
+        "group relative isolate flex min-w-0 scroll-mt-24 flex-col justify-end overflow-hidden rounded-xl border-2 border-foreground bg-card text-foreground",
+        featured ? "pt-44 sm:pt-60" : "pt-36 sm:pt-40"
+      )}
     >
-      <ProjectImage
-        project={project}
-        className="aspect-[16/10]"
-        objectPosition="center"
-      />
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            {project.outcome ? (
-              <p className="font-mono text-[0.6rem] font-bold tracking-widest text-cobalt uppercase">
-                {project.outcome}
-              </p>
-            ) : null}
-            <h3 className="text-lg font-semibold tracking-tight text-foreground">
-              {project.name}
-            </h3>
-            {project.period ? (
-              <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                {project.period}
-              </p>
-            ) : null}
-          </div>
+      {project.image ? (
+        <Image
+          src={project.image}
+          alt=""
+          fill
+          loading={project === leapsyProject ? "eager" : undefined}
+          sizes={featured ? "(min-width: 1152px) 1112px, 100vw" : "(min-width: 1152px) 546px, (min-width: 640px) 50vw, 100vw"}
+          className="pointer-events-none -z-10 object-cover object-top motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.035] motion-safe:group-focus-within:scale-[1.035]"
+        />
+      ) : null}
+
+      <div className="absolute top-4 right-4 flex flex-wrap justify-end gap-2 font-mono text-xs">
+        {featured ? <span className="rounded-md bg-chartreuse px-2 py-1 font-bold text-accent-foreground">Featured</span> : null}
+        {project.period ? <span className="rounded-md border border-foreground/20 bg-card px-2 py-1 text-card-foreground">{project.period}</span> : null}
+      </div>
+
+      <div
+        data-featured-intro={featured ? "" : undefined}
+        className={cn(
+          "relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4 bg-card/90 p-5 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-linear-to-t before:from-card/90 before:to-transparent dark:bg-background/80 dark:before:from-background/80",
+          featured ? "sm:p-8" : "sm:p-6"
+        )}
+      >
+        <div className="max-w-xl">
+          {project.outcome ? (
+            <p className="mb-2 font-mono text-xs font-semibold text-foreground dark:text-chartreuse">
+              {project.outcome}
+            </p>
+          ) : null}
+          <h3
+            id={id ? `${id}-title` : undefined}
+            className={cn("font-black tracking-tight", featured ? "text-3xl sm:text-5xl" : "text-2xl")}
+          >
+            {project.name}
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-foreground">{project.description}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <button
+            type="button"
+            onClick={onClick}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-chartreuse px-3 text-sm font-bold text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:underline"
+          >
+            View case study <ArrowRight aria-hidden="true" className="size-4" />
+          </button>
           {project.href ? (
             <a
               href={project.href}
               target="_blank"
               rel="noreferrer"
               aria-label={`Open ${project.name}`}
-              onClick={(e) => e.stopPropagation()}
-              className="grid size-8 shrink-0 place-items-center rounded-md border-2 border-foreground bg-card text-foreground transition-transform hover:translate-x-0.5 hover:translate-y-0.5"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:underline"
             >
-              <ExternalLink className="size-4" />
+              View project <ArrowUpRight aria-hidden="true" className="size-4" />
             </a>
           ) : null}
         </div>
-        <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-          {project.description}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.tags.map((t) => (
-            <ProjectTag key={t} label={t} accent={project.accent} />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => onClick?.()}
-          className="mt-5 inline-flex w-fit items-center gap-2 rounded-lg border-2 border-foreground bg-card px-3 py-2 text-xs font-bold text-foreground transition-transform hover:translate-x-0.5 hover:translate-y-0.5 focus-visible:ring-3 focus-visible:ring-cobalt/50"
-        >
-          View case study <ArrowUpRight className="size-3.5" />
-        </button>
       </div>
     </article>
   )
@@ -217,10 +129,10 @@ export function Projects() {
   const [featured, ...rest] = projects
 
   return (
-    <section id="projects" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
+    <section id="projects" className="mx-auto max-w-6xl scroll-mt-16 px-5 pt-10 pb-16 sm:pt-14 sm:pb-24">
       <SectionHeader
         eyebrow="Selected work"
-        title="Projects I can talk through."
+        title="Selected projects"
         description="Real platforms I've built or shaped, from enterprise identity to SaaS and civic tech."
       />
 
@@ -232,7 +144,7 @@ export function Projects() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {rest.map((project) => (
           <ProjectCard
             key={project.name}

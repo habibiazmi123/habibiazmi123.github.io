@@ -9,6 +9,7 @@ interface CountUpProps {
   delay?: number;
   duration?: number;
   className?: string;
+  suffix?: string;
   startWhen?: boolean;
   separator?: string;
   onStart?: () => void;
@@ -22,6 +23,7 @@ export default function CountUp({
   delay = 0,
   duration = 2,
   className = '',
+  suffix = '',
   startWhen = true,
   separator = '',
   onStart,
@@ -59,12 +61,11 @@ export default function CountUp({
     const el = ref.current;
     const startVal = direction === 'down' ? to : from;
     const endVal = direction === 'down' ? from : to;
-    el.textContent = formatValue(startVal);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || !('IntersectionObserver' in window)) return;
 
     let raf = 0;
-    let timeout = 0 as unknown as ReturnType<typeof setTimeout>;
-    let endTimeout = 0 as unknown as ReturnType<typeof setTimeout>;
-    let observer: IntersectionObserver | null = null;
+    let timeout: ReturnType<typeof setTimeout>;
 
     const animate = () => {
       onStart?.();
@@ -77,38 +78,41 @@ export default function CountUp({
         const current = startVal + (endVal - startVal) * eased;
         // round to avoid floating drift
         const display = maxDecimals ? Number(current.toFixed(maxDecimals)) : Math.round(current);
-        el.textContent = formatValue(display);
+        el.textContent = `${formatValue(display)}${suffix}`;
         if (progress < 1) raf = requestAnimationFrame(tick);
         else onEnd?.();
       };
       raf = requestAnimationFrame(tick);
     };
 
-    const start = () => {
-      timeout = setTimeout(animate, delay * 1000) as unknown as ReturnType<typeof setTimeout>;
-      if (duration) {
-        endTimeout = setTimeout(() => {}, delay * 1000 + duration * 1000) as unknown as ReturnType<typeof setTimeout>;
-      }
-    };
-
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          start();
-          observer?.disconnect();
+          timeout = setTimeout(animate, delay * 1000);
+          observer.disconnect();
         }
       },
       { threshold: 0 },
     );
     observer.observe(el);
 
-    return () => {
-      observer?.disconnect();
+    const stop = () => {
+      observer.disconnect();
       cancelAnimationFrame(raf);
       clearTimeout(timeout);
-      clearTimeout(endTimeout);
     };
-  }, [from, to, direction, delay, duration, startWhen, formatValue, maxDecimals, onStart, onEnd]);
+    const onMotionChange = () => {
+      if (!motion.matches) return;
+      stop();
+      el.textContent = `${formatValue(endVal)}${suffix}`;
+    };
+    motion.addEventListener('change', onMotionChange);
 
-  return <span className={className} ref={ref} />;
+    return () => {
+      stop();
+      motion.removeEventListener('change', onMotionChange);
+    };
+  }, [from, to, direction, delay, duration, startWhen, formatValue, maxDecimals, onStart, onEnd, suffix]);
+
+  return <span aria-hidden="true" className={className} ref={ref}>{formatValue(direction === 'down' ? from : to)}{suffix}</span>;
 }
